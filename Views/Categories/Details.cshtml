@@ -1,0 +1,23 @@
+@model NezabudkaDreams.Models.Category
+@{
+    ViewData["Title"] = "Подробнее о категории";
+}
+
+<h1>Подробнее о категории</h1>
+
+<div>
+    <h4>Категория</h4>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Name)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Name)
+        </dd>
+    </dl>
+</div>
+<div>
+    <a asp-action="Edit" asp-route-id="@Model?.Id" class="btn btn-warning">Редактировать</a> |
+    <a asp-action="Index">Назад к списку</a>
+</div>

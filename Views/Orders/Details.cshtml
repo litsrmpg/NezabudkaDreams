@@ -1,0 +1,31 @@
+@model NezabudkaDreams.Models.Order
+@{
+    ViewData["Title"] = "Подробнее о заказе";
+}
+
+<h1>Подробнее о заказе</h1>
+
+<div>
+    <h4>Заказ №@Model.Id</h4>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.OrderDate)</dt>
+        <dd class="col-sm-9">@Model.OrderDate.ToString("dd.MM.yyyy HH:mm")</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.CustomerName)</dt>
+        <dd class="col-sm-9">@Model.CustomerName</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Status)</dt>
+        <dd class="col-sm-9">@Model.Status</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.DeliveryAddress)</dt>
+        <dd class="col-sm-9">@Model.DeliveryAddress</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.TotalAmount)</dt>
+        <dd class="col-sm-9">@Model.TotalAmount.ToString("C")</dd>
+    </dl>
+</div>
+<div>
+    <a asp-action="Edit" asp-route-id="@Model?.Id" class="btn btn-warning">Редактировать</a> |
+    <a asp-action="Index">Назад к списку</a>
+</div>

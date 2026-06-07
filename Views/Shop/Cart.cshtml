@@ -1,0 +1,49 @@
+﻿@model List<NezabudkaDreams.Controllers.CartItem>
+@{
+    ViewData["Title"] = "Корзина";
+}
+
+<h1>Корзина</h1>
+
+@if (!Model.Any())
+{
+    <p>Ваша корзина пуста.</p>
+    <a asp-action="Index" class="btn btn-primary">Вернуться в каталог</a>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Товар</th>
+                <th>Цена</th>
+                <th>Количество</th>
+                <th>Сумма</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.ProductName</td>
+                    <td>@item.Price.ToString("C")</td>
+                    <td>@item.Quantity</td>
+                    <td>@((item.Price * item.Quantity).ToString("C"))</td>
+                    <td>
+                        <a asp-action="RemoveFromCart" asp-route-productId="@item.ProductId" class="btn btn-sm btn-danger">Удалить</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="3" class="text-end"><strong>Итого:</strong></td>
+                <td><strong>@Model.Sum(i => i.Price * i.Quantity).ToString("C")</strong></td>
+                <td></td>
+            </tr>
+        </tfoot>
+    </table>
+    <a asp-action="Checkout" class="btn btn-success">Оформить заказ</a>
+    <a asp-action="Index" class="btn btn-secondary">Продолжить покупки</a>
+}

@@ -1,0 +1,192 @@
+﻿@{
+    ViewData["Title"] = "Статистика продаж";
+    var selectedYear = (int)ViewBag.SelectedYear;
+    var monthlySales = (decimal[])ViewBag.MonthlySales;
+    var monthlyCounts = (int[])ViewBag.MonthlyCounts;
+    var totalRevenue = (decimal)ViewBag.TotalRevenue;
+    var totalOrders = (int)ViewBag.TotalOrders;
+    var months = new[] { "Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь" };
+}
+
+<h1>Статистика продаж</h1>
+
+<!-- Выбор года -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <form asp-action="Index" method="get" class="d-flex align-items-center">
+            <label for="year" class="me-2">Год:</label>
+            <select id="year" name="year" class="form-select w-auto me-2">
+                @for (int y = DateTime.Now.Year; y >= DateTime.Now.Year - 5; y--)
+                {
+                    if (y == selectedYear)
+                    {
+                        <option value="@y" selected>@y</option>
+                    }
+                    else
+                    {
+                        <option value="@y">@y</option>
+                    }
+                }
+            </select>
+            <button type="submit" class="btn btn-primary">Показать</button>
+        </form>
+    </div>
+</div>
+
+<!-- Карточки с итогами -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <h5 class="card-title">Всего заказов</h5>
+                <p class="card-text display-6">@totalOrders</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <h5 class="card-title">Выручка</h5>
+                <p class="card-text display-6">@totalRevenue.ToString("C")</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-info">
+            <div class="card-body">
+                <h5 class="card-title">Средний чек</h5>
+                <p class="card-text display-6">
+                    @(totalOrders > 0 ? (totalRevenue / totalOrders).ToString("C") : "0 ₽")
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-warning">
+            <div class="card-body">
+                <h5 class="card-title">Год</h5>
+                <p class="card-text display-6">@selectedYear</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- График продаж по месяцам (линейный) -->
+<div class="card mb-4">
+    <div class="card-header"><h5 class="mb-0">График продаж по месяцам @selectedYear года</h5></div>
+    <div class="card-body">
+        <canvas id="monthlySalesChart" height="100"></canvas>
+    </div>
+</div>
+
+<!-- Круговая диаграмма по месяцам -->
+<div class="card mb-4">
+    <div class="card-header"><h5 class="mb-0">Распределение продаж по месяцам @selectedYear года</h5></div>
+    <div class="card-body">
+        <div style="max-width: 600px; margin: 0 auto;">
+            <canvas id="periodsChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Столбчатая диаграмма количества заказов -->
+<div class="card mb-4">
+    <div class="card-header"><h5 class="mb-0">Количество заказов по месяцам @selectedYear года</h5></div>
+    <div class="card-body">
+        <canvas id="ordersCountChart" height="100"></canvas>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Данные из сервера
+        const months = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(months));
+        const monthlySales = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(monthlySales));
+        const monthlyCounts = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(monthlyCounts));
+
+        // Линейный график продаж
+        new Chart(document.getElementById('monthlySalesChart'), {
+            type: 'line',
+            data: {
+                labels: months,
+                datasets: [{
+                    label: 'Выручка (₽)',
+                    data: monthlySales,
+                    borderColor: 'rgb(75, 192, 192)',
+                    backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                    tension: 0.3,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { display: true }
+                }
+            }
+        });
+
+        // Круговая диаграмма (только месяцы с продажами)
+        const pieLabels = [];
+        const pieData = [];
+        for (let i = 0; i < 12; i++) {
+            if (monthlySales[i] > 0) {
+                pieLabels.push(months[i]);
+                pieData.push(monthlySales[i]);
+            }
+        }
+
+        if (pieLabels.length > 0) {
+            new Chart(document.getElementById('periodsChart'), {
+                type: 'pie',
+                data: {
+                    labels: pieLabels,
+                    datasets: [{
+                        data: pieData,
+                        backgroundColor: [
+                            '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0',
+                            '#9966FF', '#FF9F40', '#C9CBCF', '#7BC8A4',
+                            '#E8A87C', '#6A5ACD', '#FFB6C1', '#20B2AA'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+        } else {
+            document.getElementById('periodsChart').insertAdjacentHTML('afterend',
+                '<p class="text-muted text-center">Нет данных для отображения</p>');
+        }
+
+        // Столбчатая диаграмма количества заказов
+        new Chart(document.getElementById('ordersCountChart'), {
+            type: 'bar',
+            data: {
+                labels: months,
+                datasets: [{
+                    label: 'Количество заказов',
+                    data: monthlyCounts,
+                    backgroundColor: 'rgba(54, 162, 235, 0.7)',
+                    borderColor: 'rgb(54, 162, 235)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { display: true }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { stepSize: 1 }
+                    }
+                }
+            }
+        });
+    </script>
+}

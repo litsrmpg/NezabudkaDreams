@@ -1,0 +1,33 @@
+﻿@model IEnumerable<NezabudkaDreams.Models.Product>
+@{
+    ViewData["Title"] = "Каталог цветов";
+}
+
+<h1>Наши букеты и цветы</h1>
+
+<div class="row">
+    @foreach (var item in Model)
+    {
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <img src="@item.ImageUrl" class="card-img-top" alt="@item.Name" style="height: 200px; object-fit: cover;" />
+                <div class="card-body">
+                    <h5 class="card-title">@item.Name</h5>
+                    <p class="card-text">@item.Description</p>
+                    <p><strong>@item.Price.ToString("C")</strong></p>
+                    <p>Категория: @item.Category?.Name</p>
+                </div>
+                <div class="card-footer">
+                    @if (User.Identity.IsAuthenticated && !User.IsInRole("Admin"))
+                    {
+                        <a asp-action="AddToCart" asp-route-productId="@item.Id" class="btn btn-success">В корзину</a>
+                    }
+                    else if (!User.Identity.IsAuthenticated)
+                    {
+                        <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-outline-primary">Войдите, чтобы заказать</a>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>

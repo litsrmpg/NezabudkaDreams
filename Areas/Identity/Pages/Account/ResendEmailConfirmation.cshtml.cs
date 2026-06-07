@@ -1,0 +1,71 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.UI.Services;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.WebUtilities;
+using NezabudkaDreams.Models;
+using System.ComponentModel.DataAnnotations;
+using System.Text;
+using System.Text.Encodings.Web;
+using System.Threading.Tasks;
+
+namespace NezabudkaDreams.Areas.Identity.Pages.Account
+{
+    public class ResendEmailConfirmationModel : PageModel
+    {
+        private readonly UserManager<ApplicationUser> _userManager;
+        private readonly IEmailSender _emailSender;
+
+        public ResendEmailConfirmationModel(UserManager<ApplicationUser> userManager, IEmailSender emailSender)
+        {
+            _userManager = userManager;
+            _emailSender = emailSender;
+        }
+
+        [BindProperty]
+        public InputModel Input { get; set; } = default!;
+
+        public class InputModel
+        {
+            [Required(ErrorMessage = "Поле 'Почта' обязательно.")]
+            [EmailAddress(ErrorMessage = "Поле 'Почта' имеет неверный формат.")]
+            [Display(Name = "Почта")]
+            public string Email { get; set; } = default!;
+        }
+
+        public void OnGet()
+        {
+        }
+
+        public async Task<IActionResult> OnPostAsync()
+        {
+            if (!ModelState.IsValid)
+                return Page();
+
+            var user = await _userManager.FindByEmailAsync(Input.Email);
+            if (user == null)
+            {
+                ModelState.AddModelError(string.Empty, "Письмо с подтверждением отправлено. Проверьте вашу почту.");
+                return Page();
+            }
+
+            var userId = await _userManager.GetUserIdAsync(user);
+            var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
+            code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
+            var callbackUrl = Url.Page(
+                "/Account/ConfirmEmail",
+                pageHandler: null,
+                values: new { area = "Identity", userId, code },
+                protocol: Request.Scheme)!;
+
+            await _emailSender.SendEmailAsync(
+                Input.Email,
+                "Подтверждение почты",
+                $"Пожалуйста, подтвердите ваш аккаунт, <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>нажав здесь</a>.");
+
+            ModelState.AddModelError(string.Empty, "Письмо с подтверждением отправлено. Проверьте вашу почту.");
+            return Page();
+        }
+    }
+}

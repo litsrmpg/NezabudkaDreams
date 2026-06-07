@@ -1,0 +1,18 @@
+﻿@{
+    ViewData["Title"] = "Импорт товаров из Excel";
+}
+
+<h2>@ViewData["Title"]</h2>
+<form asp-action="Import" method="post" enctype="multipart/form-data">
+    @Html.AntiForgeryToken()
+    <div class="form-group">
+        <label for="file">Выберите файл Excel (.xlsx)</label>
+        <input type="file" name="file" class="form-control" accept=".xlsx" />
+    </div>
+    <br />
+    <button type="submit" class="btn btn-primary">Загрузить</button>
+</form>
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger">@ViewBag.Error</div>
+}
